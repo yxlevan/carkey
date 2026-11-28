@@ -39,7 +39,9 @@ export const state = reactive({
   // 要监听的车控 App 列表：[{package, name, unlockTitle, lockTitle}]
   watchApps: JSON.parse(localStorage.getItem('watchApps') || '[]'),
   // 未配置监听 App 时是否仅发通知（默认开启）
-  notifyEnabled: localStorage.getItem('notifyEnabled') !== 'false'
+  notifyEnabled: localStorage.getItem('notifyEnabled') !== 'false',
+  // 均衡省电模式（默认关闭 = 极速触发）
+  balanced: localStorage.getItem('balanced') === 'true'
 })
 
 // 把当前配置同步给原生后台服务
@@ -53,7 +55,8 @@ export async function pushBgConfig() {
       lockDist: state.lockDist,
       durationSec: state.durationSec,
       txPower: state.txPower,
-      notifyEnabled: state.notifyEnabled
+      notifyEnabled: state.notifyEnabled,
+      balanced: state.balanced
     })
   } catch (_) {
     /* Web 预览环境无原生实现 */
@@ -122,6 +125,13 @@ export function removeWatchApp(pkg) {
 export function setNotifyEnabled(on) {
   state.notifyEnabled = !!on
   localStorage.setItem('notifyEnabled', String(state.notifyEnabled))
+  pushBgConfig()
+}
+
+// 均衡省电模式：true = 低功耗占空比扫描（延迟约+2秒），false = 低延迟极速扫描（默认）
+export function setBalanced(on) {
+  state.balanced = !!on
+  localStorage.setItem('balanced', String(state.balanced))
   pushBgConfig()
 }
 
